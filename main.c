@@ -30,10 +30,40 @@ void initHashMap(HashMap* hm , size_t numBuckets)
     }
 }
 
+int hashFunction(HashMap* hm, char key)
+{
+    return (int)key % hm->numBuckets;
+}
+
+void insert(HashMap* hm, char key, int value)
+{
+    int index = hashFunction(hm, key);
+
+    hm->keyBuckets[index] = key;
+    hm->valueBuckets[index] = value;
+}
+
+void print(HashMap* hm)
+{
+    for (int i = 0; i < hm->numBuckets; i++)
+    {
+        if (hm->keyBuckets[i] == '\0')
+            printf("%d:\tEMPTY\n", i);
+        else
+            printf("%d:\t%c -> %d\n", i, hm->keyBuckets[i], hm->valueBuckets[i]);
+    }
+    printf("\n");
+}
+
 int main(void)
 {
     HashMap hm;
     initHashMap(&hm, INITIAL_SIZE);
+
+    insert(&hm, 'a', 5);
+    insert(&hm, 'b', 6);
+
+    print(&hm);
 
     return 0;
 }
