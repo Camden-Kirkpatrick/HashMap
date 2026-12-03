@@ -55,6 +55,21 @@ void print(HashMap* hm)
     printf("\n");
 }
 
+void getValue(HashMap* hm, char key, int* value)
+{
+    int index = hashFunction(hm, key);
+
+    if (hm->keyBuckets[index] != key)
+    {
+        printf("The key '%c' does not exist\n\n", key);
+    }
+    else
+    {
+        *value = hm->valueBuckets[index];
+        printf("The key '%c' has the value '%d'\n\n", key, *value);
+    }
+}
+
 int main(void)
 {
     HashMap hm;
@@ -64,6 +79,14 @@ int main(void)
     insert(&hm, 'b', 6);
 
     print(&hm);
+
+    char key = 'b';
+    int value = 0;
+    getValue(&hm, key, &value);
+
+    key = 'N';
+    value = 0;
+    getValue(&hm, key, &value);
 
     return 0;
 }
