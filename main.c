@@ -70,6 +70,18 @@ void getValue(HashMap* hm, char key, int* value)
     }
 }
 
+void deleteKey(HashMap* hm, char key)
+{
+    int index = hashFunction(hm, key);
+
+    if (hm->keyBuckets[index] != key)
+    {
+        printf("The key '%c' does not exist\n\n", key);
+    }
+    else
+        hm->keyBuckets[index] = '\0';
+}
+
 int main(void)
 {
     HashMap hm;
@@ -87,6 +99,12 @@ int main(void)
     key = 'N';
     value = 0;
     getValue(&hm, key, &value);
+
+    key = 'a';
+    deleteKey(&hm, key);
+    
+    printf("After deleting the key '%c':\n", key);
+    print(&hm);
 
     return 0;
 }
