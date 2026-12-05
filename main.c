@@ -2,29 +2,29 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INITIAL_SIZE 5
+#define INITIAL_SIZE 10
 
 typedef struct
 {
-    size_t numBuckets;
-    char** keyBuckets;
-    int* valueBuckets;
+    size_t size;
+    char** keys;
+    int* values;
 } HashMap;
 
-void initHashMap(HashMap* hm , size_t numBuckets)
+void initHashMap(HashMap* hm , size_t size)
 {
-    hm->numBuckets = numBuckets;
-    hm->keyBuckets = calloc(hm->numBuckets, sizeof *hm->keyBuckets);
+    hm->size = size;
+    hm->keys = calloc(hm->size, sizeof *hm->keys);
 
-    if (hm->keyBuckets == NULL && hm->numBuckets > 0)
+    if (hm->keys == NULL && hm->size > 0)
     {
         perror("calloc");
         exit(EXIT_FAILURE);
     }
 
-    hm->valueBuckets = calloc(hm->numBuckets, sizeof *hm->valueBuckets);
+    hm->values = calloc(hm->size, sizeof *hm->values);
 
-    if (hm->valueBuckets == NULL && hm->numBuckets > 0)
+    if (hm->values == NULL && hm->size > 0)
     {
         perror("calloc");
         exit(EXIT_FAILURE);
@@ -39,25 +39,34 @@ int hashFunction(HashMap* hm, const char* key)
     while (key[i] != '\0')
         total += (int)key[i++];
 
-    return total % hm->numBuckets;
+    return total % hm->size;
 }
 
 void insert(HashMap* hm, char* key, int value)
 {
     int index = hashFunction(hm, key);
 
-    hm->keyBuckets[index] = key;
-    hm->valueBuckets[index] = value;
+    char* keyCopy = strdup(key);  // own copy of the key, so later changes to the caller's buffer can't affect it
+    if (keyCopy == NULL)
+    {
+        fprintf(stderr, "Out of memory\n");
+        exit(EXIT_FAILURE);
+    }
+
+    free(hm->keys[index]);
+
+    hm->keys[index] = key;
+    hm->values[index] = value;
 }
 
 void print(HashMap* hm)
 {
-    for (int i = 0; i < hm->numBuckets; i++)
+    for (int i = 0; i < hm->size; i++)
     {
-        if (hm->keyBuckets[i] == NULL)
-            printf("%d:\tEMPTY\n", i);
+        if (hm->keys[i] == NULL)
+            printf("EMPTY\n");
         else
-            printf("%d:\t%s : %d\n", i, hm->keyBuckets[i], hm->valueBuckets[i]);
+            printf("%s : %d\n", hm->keys[i], hm->values[i]);
     }
     printf("\n");
 }
@@ -66,14 +75,14 @@ void getValue(HashMap* hm, char* key, int* value)
 {
     int index = hashFunction(hm, key);
 
-    if (hm->keyBuckets[index] == NULL ||
-        strcmp(hm->keyBuckets[index], key) != 0)
+    if (hm->keys[index] == NULL ||
+        strcmp(hm->keys[index], key) != 0)
     {
         printf("The key '%s' does not exist\n\n", key);
     }
     else
     {
-        *value = hm->valueBuckets[index];
+        *value = hm->values[index];
         printf("The key '%s' has the value '%d'\n\n", key, *value);
     }
 }
@@ -82,13 +91,18 @@ void deleteKey(HashMap* hm, char* key)
 {
     int index = hashFunction(hm, key);
 
-    if (hm->keyBuckets[index] == NULL ||
-        strcmp(hm->keyBuckets[index], key) != 0)
+    if (hm->keys[index] == NULL ||
+        strcmp(hm->keys[index], key) != 0)
     {
         printf("The key '%s' does not exist\n\n", key);
     }
     else
-        hm->keyBuckets[index] = NULL;
+    {
+        free(hm->keys[index]);
+        hm->keys[index] = NULL;
+
+        printf("Deleted '%s'\n\n", key);
+    }
 }
 
 int main(void)
@@ -96,8 +110,16 @@ int main(void)
     HashMap hm;
     initHashMap(&hm, INITIAL_SIZE);
 
-    insert(&hm, "abc", 50);
-    insert(&hm, "def", 100);
+    // insert(&hm, "abc", 50);
+    // insert(&hm, "def", 100);
+
+    // User input
+    char buf[32];
+    for (int i = 0; i < 2; i++)
+    {
+        scanf("%31s", buf);
+        insert(&hm, buf, i);
+    }
 
     print(&hm);
 
@@ -112,8 +134,14 @@ int main(void)
     key = "abc";
     deleteKey(&hm, key);
     
-    printf("After deleting the key '%s':\n", key);
     print(&hm);
+
+    for (int i = 0; i < hm.size; i++)
+        free(hm.keys[i]);
+    free(hm.keys);
+    free(hm.values);
+    hm.keys = NULL;
+    hm.values = NULL;
 
     return 0;
 }
