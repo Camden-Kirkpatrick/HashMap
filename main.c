@@ -9,12 +9,16 @@ typedef struct
     size_t size;
     char** keys;
     int* values;
+
+    void (*printFunc)(const void*, const void*);
 } HashMap;
 
-void initHashMap(HashMap* hm , size_t size)
+void initHashMap(HashMap* hm , size_t size, void (*printFunc)(const void*, const void*))
 {
     hm->size = size;
     hm->keys = calloc(hm->size, sizeof *hm->keys);
+    
+    hm->printFunc = printFunc;
 
     if (hm->keys == NULL && hm->size > 0)
     {
@@ -55,9 +59,21 @@ void insert(HashMap* hm, char* key, int value)
 
     free(hm->keys[index]);
 
-    hm->keys[index] = key;
+    hm->keys[index] = keyCopy;
     hm->values[index] = value;
 }
+
+// void print(HashMap* hm)
+// {
+//     for (int i = 0; i < hm->size; i++)
+//     {
+//         if (hm->keys[i] == NULL)
+//             printf("EMPTY\n");
+//         else
+//             printf("%s : %d\n", hm->keys[i], hm->values[i]);
+//     }
+//     printf("\n");
+// }
 
 void print(HashMap* hm)
 {
@@ -66,7 +82,7 @@ void print(HashMap* hm)
         if (hm->keys[i] == NULL)
             printf("EMPTY\n");
         else
-            printf("%s : %d\n", hm->keys[i], hm->values[i]);
+            hm->printFunc(hm->keys[i], &hm->values[i]);
     }
     printf("\n");
 }
@@ -105,10 +121,15 @@ void deleteKey(HashMap* hm, char* key)
     }
 }
 
+void print_string_int(const void* key, const void* value)
+{
+    printf("%s : %d\n", (const char *)key, *(const int*)value);
+}
+
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE);
+    initHashMap(&hm, INITIAL_SIZE, print_string_int);
 
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
