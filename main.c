@@ -1,17 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "hashMap.h"
 
 #define INITIAL_SIZE 10
-
-typedef struct
-{
-    size_t size;
-    char** keys;
-    int* values;
-
-    void (*printFunc)(const void*, const void*);
-} HashMap;
 
 void initHashMap(HashMap* hm , size_t size, void (*printFunc)(const void*, const void*))
 {
@@ -46,7 +38,7 @@ int hashFunction(HashMap* hm, const char* key)
     return total % hm->size;
 }
 
-void insert(HashMap* hm, char* key, int value)
+void insert(HashMap* hm, char* key, void* value)
 {
     int index = hashFunction(hm, key);
 
@@ -82,26 +74,26 @@ void print(HashMap* hm)
         if (hm->keys[i] == NULL)
             printf("EMPTY\n");
         else
-            hm->printFunc(hm->keys[i], &hm->values[i]);
+            hm->printFunc(hm->keys[i], hm->values[i]);
     }
     printf("\n");
 }
 
-void getValue(HashMap* hm, char* key, int* value)
-{
-    int index = hashFunction(hm, key);
+// void getValue(HashMap* hm, char* key, int* value)
+// {
+//     int index = hashFunction(hm, key);
 
-    if (hm->keys[index] == NULL ||
-        strcmp(hm->keys[index], key) != 0)
-    {
-        printf("The key '%s' does not exist\n\n", key);
-    }
-    else
-    {
-        *value = hm->values[index];
-        printf("The key '%s' has the value '%d'\n\n", key, *value);
-    }
-}
+//     if (hm->keys[index] == NULL ||
+//         strcmp(hm->keys[index], key) != 0)
+//     {
+//         printf("The key '%s' does not exist\n\n", key);
+//     }
+//     else
+//     {
+//         *value = hm->values[index];
+//         printf("The key '%s' has the value '%d'\n\n", key, *value);
+//     }
+// }
 
 void deleteKey(HashMap* hm, char* key)
 {
@@ -126,10 +118,18 @@ void print_string_int(const void* key, const void* value)
     printf("%s : %d\n", (const char *)key, *(const int*)value);
 }
 
+void print_string_string(const void* key, const void* value)
+{
+    printf("%s : %s\n", (const char *)key, (const char *)value);
+}
+
 int main(void)
 {
     HashMap hm;
     initHashMap(&hm, INITIAL_SIZE, print_string_int);
+
+    HashMap hm2;
+    initHashMap(&hm2, INITIAL_SIZE, print_string_string);
 
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
@@ -139,23 +139,31 @@ int main(void)
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
-        insert(&hm, buf, i);
+        insert(&hm, buf, &i);
     }
 
     print(&hm);
 
-    char* key = "abc";
-    int value = 0;
-    getValue(&hm, key, &value);
+    // for (int i = 0; i < 2; i++)
+    // {
+    //     scanf("%31s", buf);
+    //     insert(&hm2, buf, "abc");
+    // }
 
-    key = "xyz";
-    value = 0;
-    getValue(&hm, key, &value);
+    // print(&hm2);
+
+    // char* key = "abc";
+    // int value = 0;
+    // getValue(&hm, key, &value);
+
+    // key = "xyz";
+    // value = 0;
+    // getValue(&hm, key, &value);
     
-    key = "abc";
-    deleteKey(&hm, key);
+    // key = "abc";
+    // deleteKey(&hm, key);
     
-    print(&hm);
+    // print(&hm);
 
     for (int i = 0; i < hm.size; i++)
         free(hm.keys[i]);
