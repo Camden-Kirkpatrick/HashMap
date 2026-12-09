@@ -1,0 +1,112 @@
+#include "hashMap.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void initHashMap(HashMap* hm , size_t size, void (*printFunc)(const void*, const void*))
+{
+    hm->size = size;
+    hm->keys = calloc(hm->size, sizeof *hm->keys);
+    
+    hm->printFunc = printFunc;
+
+    if (hm->keys == NULL && hm->size > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+
+    hm->values = calloc(hm->size, sizeof *hm->values);
+
+    if (hm->values == NULL && hm->size > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+}
+
+int hashFunction(HashMap* hm, const char* key)
+{
+    int i = 0;
+    int total = 0;
+
+    while (key[i] != '\0')
+        total += (int)key[i++];
+
+    return total % hm->size;
+}
+
+void insert(HashMap* hm, char* key, void* value)
+{
+    int index = hashFunction(hm, key);
+
+    char* keyCopy = strdup(key);  // own copy of the key, so later changes to the caller's buffer can't affect it
+    if (keyCopy == NULL)
+    {
+        fprintf(stderr, "Out of memory\n");
+        exit(EXIT_FAILURE);
+    }
+
+    free(hm->keys[index]);
+
+    hm->keys[index] = keyCopy;
+    hm->values[index] = value;
+}
+
+// void print(HashMap* hm)
+// {
+//     for (int i = 0; i < hm->size; i++)
+//     {
+//         if (hm->keys[i] == NULL)
+//             printf("EMPTY\n");
+//         else
+//             printf("%s : %d\n", hm->keys[i], hm->values[i]);
+//     }
+//     printf("\n");
+// }
+
+void print(HashMap* hm)
+{
+    for (int i = 0; i < hm->size; i++)
+    {
+        if (hm->keys[i] == NULL)
+            printf("EMPTY\n");
+        else
+            hm->printFunc(hm->keys[i], hm->values[i]);
+    }
+    printf("\n");
+}
+
+// void getValue(HashMap* hm, char* key, int* value)
+// {
+//     int index = hashFunction(hm, key);
+
+//     if (hm->keys[index] == NULL ||
+//         strcmp(hm->keys[index], key) != 0)
+//     {
+//         printf("The key '%s' does not exist\n\n", key);
+//     }
+//     else
+//     {
+//         *value = hm->values[index];
+//         printf("The key '%s' has the value '%d'\n\n", key, *value);
+//     }
+// }
+
+void deleteKey(HashMap* hm, char* key)
+{
+    int index = hashFunction(hm, key);
+
+    if (hm->keys[index] == NULL ||
+        strcmp(hm->keys[index], key) != 0)
+    {
+        printf("The key '%s' does not exist\n\n", key);
+    }
+    else
+    {
+        free(hm->keys[index]);
+        hm->keys[index] = NULL;
+
+        printf("Deleted '%s'\n\n", key);
+    }
+}
