@@ -3,11 +3,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-void initHashMap(HashMap* hm , size_t size, void (*printFunc)(const void*, const void*))
+void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*))
 {
     hm->size = size;
     hm->keys = calloc(hm->size, sizeof *hm->keys);
-    
+    hm->valueSize = valueSize;
     hm->printFunc = printFunc;
 
     if (hm->keys == NULL && hm->size > 0)
@@ -36,7 +36,7 @@ int hashFunction(HashMap* hm, const char* key)
     return total % hm->size;
 }
 
-void insert(HashMap* hm, char* key, void* value)
+void insert(HashMap* hm, const char* key, const void* value)
 {
     int index = hashFunction(hm, key);
 
@@ -50,7 +50,19 @@ void insert(HashMap* hm, char* key, void* value)
     free(hm->keys[index]);
 
     hm->keys[index] = keyCopy;
-    hm->values[index] = value;
+
+    void* valueCopy = malloc(hm->valueSize);
+    if (valueCopy == NULL)
+    {
+        fprintf(stderr, "Out of memory\n");
+        exit(EXIT_FAILURE);
+    }
+
+    memcpy(valueCopy, value, hm->valueSize);
+
+    free(hm->values[index]);
+
+    hm->values[index] = valueCopy;
 }
 
 // void print(HashMap* hm)
@@ -93,7 +105,7 @@ void print(HashMap* hm)
 //     }
 // }
 
-void deleteKey(HashMap* hm, char* key)
+void deleteKey(HashMap* hm, const char* key)
 {
     int index = hashFunction(hm, key);
 
@@ -106,6 +118,9 @@ void deleteKey(HashMap* hm, char* key)
     {
         free(hm->keys[index]);
         hm->keys[index] = NULL;
+
+        free(hm->values[index]);
+        hm->values[index] = NULL;
 
         printf("Deleted '%s'\n\n", key);
     }

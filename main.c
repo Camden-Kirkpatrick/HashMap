@@ -18,10 +18,10 @@ void print_string_string(const void* key, const void* value)
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE, print_string_int);
+    initHashMap(&hm, INITIAL_SIZE, sizeof(int), print_string_int);
 
-    HashMap hm2;
-    initHashMap(&hm2, INITIAL_SIZE, print_string_string);
+    // HashMap hm2;
+    // initHashMap(&hm2, INITIAL_SIZE, print_string_string);
 
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
@@ -58,7 +58,10 @@ int main(void)
     // print(&hm);
 
     for (int i = 0; i < hm.size; i++)
+    {
         free(hm.keys[i]);
+        free(hm.values[i]);
+    }
     free(hm.keys);
     free(hm.values);
     hm.keys = NULL;
