@@ -25,22 +25,22 @@ void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(
     }
 }
 
-int hashFunction(HashMap* hm, const char* key)
+size_t hashFunction(HashMap* hm, const char* key)
 {
-    int i = 0;
-    int total = 0;
+    size_t i = 0;
+    size_t total = 0;
 
     while (key[i] != '\0')
-        total += (int)key[i++];
+        total += (unsigned char)key[i++]; total += (unsigned char)key[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
 
     return total % hm->size;
 }
 
 void insert(HashMap* hm, const char* key, const void* value)
 {
-    int index = hashFunction(hm, key);
+    size_t index = hashFunction(hm, key);
 
-    char* keyCopy = strdup(key);  // own copy of the key, so later changes to the caller's buffer can't affect it
+    char* keyCopy = strdup(key);  // Own copy of the key, so later changes to the caller's buffer can't affect it
     if (keyCopy == NULL)
     {
         fprintf(stderr, "Out of memory\n");
@@ -79,7 +79,7 @@ void insert(HashMap* hm, const char* key, const void* value)
 
 void print(HashMap* hm)
 {
-    for (int i = 0; i < hm->size; i++)
+    for (size_t i = 0; i < hm->size; i++)
     {
         if (hm->keys[i] == NULL)
             printf("EMPTY\n");
@@ -107,7 +107,7 @@ void print(HashMap* hm)
 
 void deleteKey(HashMap* hm, const char* key)
 {
-    int index = hashFunction(hm, key);
+    size_t index = hashFunction(hm, key);
 
     if (hm->keys[index] == NULL ||
         strcmp(hm->keys[index], key) != 0)

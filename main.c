@@ -57,7 +57,7 @@ int main(void)
     
     // print(&hm);
 
-    for (int i = 0; i < hm.size; i++)
+    for (size_t i = 0; i < hm.size; i++)
     {
         free(hm.keys[i]);
         free(hm.values[i]);

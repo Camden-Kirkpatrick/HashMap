@@ -13,7 +13,7 @@ typedef struct
 
 void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*));
 
-int hashFunction(HashMap* hm, const char* key);
+size_t hashFunction(HashMap* hm, const char* key);
 
 void insert(HashMap* hm, const char* key, const void* value);
 
