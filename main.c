@@ -44,9 +44,13 @@ int main(void)
 
     // print(&hm2);
 
-    // char* key = "abc";
-    // int value = 0;
-    // getValue(&hm, key, &value);
+    char* key = "abc";
+    void* value = NULL;
+
+    if (getValue(&hm, key, &value) == NOT_FOUND)
+        printf("The key '%s' was not found\n", key);
+    else
+        printf("The key '%s' has the value '%d'\n", key, *(int*)value);
 
     // key = "xyz";
     // value = 0;
@@ -55,7 +59,7 @@ int main(void)
     // key = "abc";
     // deleteKey(&hm, key);
     
-    // print(&hm);
+    print(&hm);
 
     for (size_t i = 0; i < hm.size; i++)
     {

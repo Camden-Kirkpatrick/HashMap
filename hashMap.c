@@ -31,7 +31,7 @@ size_t hashFunction(HashMap* hm, const char* key)
     size_t total = 0;
 
     while (key[i] != '\0')
-        total += (unsigned char)key[i++]; total += (unsigned char)key[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
+        total += (unsigned char)key[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
 
     return total % hm->size;
 }
@@ -89,21 +89,20 @@ void print(HashMap* hm)
     printf("\n");
 }
 
-// void getValue(HashMap* hm, char* key, int* value)
-// {
-//     int index = hashFunction(hm, key);
+int getValue(HashMap* hm, char* key, void** value)
+{
+    int index = hashFunction(hm, key);
 
-//     if (hm->keys[index] == NULL ||
-//         strcmp(hm->keys[index], key) != 0)
-//     {
-//         printf("The key '%s' does not exist\n\n", key);
-//     }
-//     else
-//     {
-//         *value = hm->values[index];
-//         printf("The key '%s' has the value '%d'\n\n", key, *value);
-//     }
-// }
+    if (hm->keys[index] == NULL ||
+        strcmp(hm->keys[index], key) != 0)
+    {
+        *value = NULL;
+        return NOT_FOUND;
+    }
+    else
+        *value = hm->values[index];
+    return FOUND;
+}
 
 void deleteKey(HashMap* hm, const char* key)
 {
