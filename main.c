@@ -5,6 +5,8 @@
 
 #define INITIAL_SIZE 10
 
+
+// User supplied functions for printing certain key/value data types
 void print_string_int(const void* key, const void* value)
 {
     printf("%s : %d\n", (const char *)key, *(const int*)value);
@@ -20,13 +22,14 @@ int main(void)
     HashMap hm;
     initHashMap(&hm, INITIAL_SIZE, sizeof(int), print_string_int);
 
-    // HashMap hm2;
-    // initHashMap(&hm2, INITIAL_SIZE, print_string_string);
+    HashMap hm2;
+    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), print_string_string);
 
+    // Insert manually
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
 
-    // User input
+    // Insert into a "string : int" hash map
     char buf[32];
     for (int i = 0; i < 2; i++)
     {
@@ -36,30 +39,50 @@ int main(void)
 
     print(&hm);
 
-    // for (int i = 0; i < 2; i++)
-    // {
-    //     scanf("%31s", buf);
-    //     insert(&hm2, buf, "abc");
-    // }
+    // Insert into a "string : string" hash map
+    char* values[2] = {"value1", "value2"};
+    for (int i = 0; i < 2; i++)
+    {
+        scanf("%31s", buf);
+        insert(&hm2, buf, values[i]);
+    }
 
-    // print(&hm2);
+    print(&hm2);
 
     char* key = "abc";
     void* value = NULL;
 
+    // Search for a key and retrieve its value (int)
     if (getValue(&hm, key, &value) == NOT_FOUND)
-        printf("The key '%s' was not found\n", key);
+        printf("The key '%s' was not found\n\n", key);
     else
-        printf("The key '%s' has the value '%d'\n", key, *(int*)value);
+        printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
 
-    // key = "xyz";
-    // value = 0;
-    // getValue(&hm, key, &value);
-    
-    // key = "abc";
-    // deleteKey(&hm, key);
-    
+    value = NULL;
+
+    // Use the same function to retrieve a string value
+    if (getValue(&hm2, key, &value) == NOT_FOUND)
+        printf("The key '%s' was not found\n\n", key);
+    else
+        printf("The key '%s' has the value '%s'\n\n", key, (char*)value);
+
+    // Key not found example
+    key = "X";
+    value = NULL;
+    if (getValue(&hm, key, &value) == NOT_FOUND)
+        printf("The key '%s' was not found\n\n", key);
+    else
+        printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
+
+    key = "abc";
+    deleteKey(&hm, key);
+
+    // Proof that "abc" was deleted
     print(&hm);
+
+    // Key not found example
+    key = "X";
+    deleteKey(&hm, key);
 
     for (size_t i = 0; i < hm.size; i++)
     {
