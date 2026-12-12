@@ -65,18 +65,6 @@ void insert(HashMap* hm, const char* key, const void* value)
     hm->values[index] = valueCopy;
 }
 
-// void print(HashMap* hm)
-// {
-//     for (int i = 0; i < hm->size; i++)
-//     {
-//         if (hm->keys[i] == NULL)
-//             printf("EMPTY\n");
-//         else
-//             printf("%s : %d\n", hm->keys[i], hm->values[i]);
-//     }
-//     printf("\n");
-// }
-
 void print(HashMap* hm)
 {
     for (size_t i = 0; i < hm->size; i++)
@@ -99,8 +87,8 @@ int getValue(HashMap* hm, char* key, void** value)
         *value = NULL;
         return NOT_FOUND;
     }
-    else
-        *value = hm->values[index];
+    
+    *value = hm->values[index];
     return FOUND;
 }
 
