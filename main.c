@@ -5,7 +5,6 @@
 
 #define INITIAL_SIZE 10
 
-
 // User supplied functions for printing certain key/value data types
 void print_string_int(const void* key, const void* value)
 {
@@ -53,26 +52,26 @@ int main(void)
     void* value = NULL;
 
     // Search for a key and retrieve its value (int)
-    if (getValue(&hm, key, &value) == NOT_FOUND)
-        printf("The key '%s' was not found\n\n", key);
-    else
+    if (getValue(&hm, key, &value))
         printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
+    else
+        printf("The key '%s' was not found\n\n", key); 
 
     value = NULL;
 
     // Use the same function to retrieve a string value
-    if (getValue(&hm2, key, &value) == NOT_FOUND)
-        printf("The key '%s' was not found\n\n", key);
-    else
+    if (getValue(&hm2, key, &value))
         printf("The key '%s' has the value '%s'\n\n", key, (char*)value);
+    else
+       printf("The key '%s' was not found\n\n", key);  
 
     // Key not found example
     key = "X";
     value = NULL;
-    if (getValue(&hm, key, &value) == NOT_FOUND)
-        printf("The key '%s' was not found\n\n", key);
-    else
+    if (getValue(&hm, key, &value))
         printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
+    else
+        printf("The key '%s' was not found\n\n", key);
 
     key = "abc";
     deleteKey(&hm, key);
