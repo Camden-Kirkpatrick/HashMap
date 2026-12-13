@@ -1,5 +1,6 @@
 #pragma once
 #include <stdlib.h>
+#include <stdbool.h>
 
 typedef struct
 {
@@ -11,12 +12,6 @@ typedef struct
     void (*printFunc)(const void*, const void*);
 } HashMap;
 
-enum
-{
-    FOUND,
-    NOT_FOUND
-};
-
 void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*));
 
 size_t hashFunction(HashMap* hm, const char* key);
@@ -27,4 +22,4 @@ void print(HashMap* hm);
 
 void deleteKey(HashMap* hm, const char* key);
 
-int getValue(HashMap* hm, char* key, void** value);
+bool getValue(HashMap* hm, char* key, void** value);

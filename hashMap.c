@@ -77,7 +77,7 @@ void print(HashMap* hm)
     printf("\n");
 }
 
-int getValue(HashMap* hm, char* key, void** value)
+bool getValue(HashMap* hm, char* key, void** value)
 {
     int index = hashFunction(hm, key);
 
@@ -85,11 +85,11 @@ int getValue(HashMap* hm, char* key, void** value)
         strcmp(hm->keys[index], key) != 0)
     {
         *value = NULL;
-        return NOT_FOUND;
+        return false;
     }
     
     *value = hm->values[index];
-    return FOUND;
+    return true;
 }
 
 void deleteKey(HashMap* hm, const char* key)
