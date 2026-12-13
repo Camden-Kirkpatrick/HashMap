@@ -13,7 +13,7 @@ void print_string_int(const void* key, const void* value)
 
 void print_string_string(const void* key, const void* value)
 {
-    printf("%s : %s\n", (const char *)key, (const char *)value);
+    printf("%s : %s\n", (const char *)key, *(const char**)value);
 }
 
 size_t hash_func_string(const void* key)
@@ -50,11 +50,13 @@ int main(void)
     print(&hm);
 
     // Insert into a "string : string" hash map
-    char* values[2] = {"value1", "value2"};
+    // Pass &values[i] so insert() copies the char* itself (sizeof(char*) bytes),
+    // not the first 8 characters of the string. Read back with *(char**)value.
+    char* values[2] = {"this is a string", "another string"};
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
-        insert(&hm2, buf, values[i]);
+        insert(&hm2, buf, &values[i]);
     }
 
     print(&hm2);
@@ -72,7 +74,7 @@ int main(void)
 
     // Use the same function to retrieve a string value
     if (getValue(&hm2, key, &value))
-        printf("The key '%s' has the value '%s'\n\n", key, (char*)value);
+        printf("The key '%s' has the value '%s'\n\n", key, *(char**)value);
     else
        printf("The key '%s' was not found\n\n", key);  
 
