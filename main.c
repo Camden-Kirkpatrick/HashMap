@@ -16,13 +16,24 @@ void print_string_string(const void* key, const void* value)
     printf("%s : %s\n", (const char *)key, (const char *)value);
 }
 
+size_t hash_func_string(const void* key)
+{
+    size_t i = 0;
+    size_t total = 0;
+
+    while (((char*)key)[i] != '\0')
+        total += (unsigned char)((char*)key)[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
+
+    return total;
+}
+
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE, sizeof(int), print_string_int);
+    initHashMap(&hm, INITIAL_SIZE, sizeof(int), print_string_int, hash_func_string);
 
     HashMap hm2;
-    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), print_string_string);
+    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), print_string_string, hash_func_string);
 
     // Insert manually
     // insert(&hm, "abc", 50);

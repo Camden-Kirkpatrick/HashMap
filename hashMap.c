@@ -3,12 +3,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*))
+void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*), size_t (*hashFunc)(const void*))
 {
     hm->size = size;
     hm->keys = calloc(hm->size, sizeof *hm->keys);
     hm->valueSize = valueSize;
     hm->printFunc = printFunc;
+    hm->hashFunc = hashFunc;
 
     if (hm->keys == NULL && hm->size > 0)
     {
@@ -25,18 +26,13 @@ void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(
     }
 }
 
-size_t hashFunction(HashMap* hm, const char* key)
+size_t hashFunction(HashMap* hm, const void* key)
 {
-    size_t i = 0;
-    size_t total = 0;
-
-    while (key[i] != '\0')
-        total += (unsigned char)key[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
-
-    return total % hm->size;
+    size_t index =  hm->hashFunc(key);
+    return index % hm->size;
 }
 
-void insert(HashMap* hm, const char* key, const void* value)
+void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
 
@@ -77,7 +73,7 @@ void print(HashMap* hm)
     printf("\n");
 }
 
-bool getValue(HashMap* hm, char* key, void** value)
+bool getValue(HashMap* hm, const void* key, void** value)
 {
     int index = hashFunction(hm, key);
 
@@ -92,7 +88,7 @@ bool getValue(HashMap* hm, char* key, void** value)
     return true;
 }
 
-void deleteKey(HashMap* hm, const char* key)
+void deleteKey(HashMap* hm, const void* key)
 {
     size_t index = hashFunction(hm, key);
 

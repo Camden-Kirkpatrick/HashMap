@@ -5,21 +5,22 @@
 typedef struct
 {
     size_t size;
-    char** keys;
+    void** keys;
     void** values;
     size_t valueSize;
 
     void (*printFunc)(const void*, const void*);
+    size_t (*hashFunc)(const void*);
 } HashMap;
 
-void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*));
+void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*), size_t (*hashFunc)(const void*));
 
-size_t hashFunction(HashMap* hm, const char* key);
+size_t hashFunction(HashMap* hm, const void* key);
 
-void insert(HashMap* hm, const char* key, const void* value);
+void insert(HashMap* hm, const void* key, const void* value);
 
 void print(HashMap* hm);
 
-void deleteKey(HashMap* hm, const char* key);
+void deleteKey(HashMap* hm, const void* key);
 
-bool getValue(HashMap* hm, char* key, void** value);
+bool getValue(HashMap* hm, const void* key, void** value);
