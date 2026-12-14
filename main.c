@@ -8,12 +8,12 @@
 // User supplied functions for printing certain key/value data types
 void print_string_int(const void* key, const void* value)
 {
-    printf("%s : %d\n", (const char *)key, *(const int*)value);
+    printf("%s : %d\n", (const char*)key, *(const int*)value);
 }
 
 void print_string_string(const void* key, const void* value)
 {
-    printf("%s : %s\n", (const char *)key, *(const char**)value);
+    printf("%s : %s\n", (const char*)key, (const char*)value);
 }
 
 size_t hash_func_string(const void* key)
@@ -35,10 +35,10 @@ void* copy_string(const void* str)
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE, sizeof(int), print_string_int, hash_func_string);
+    initHashMap(&hm, INITIAL_SIZE, sizeof(char*), sizeof(int), print_string_int, hash_func_string, copy_string, NULL);
 
     HashMap hm2;
-    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), print_string_string, hash_func_string);
+    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), sizeof(char*), print_string_string, hash_func_string, copy_string, copy_string);
 
     // Insert manually
     // insert(&hm, "abc", 50);
@@ -55,13 +55,11 @@ int main(void)
     print(&hm);
 
     // Insert into a "string : string" hash map
-    // Pass &values[i] so insert() copies the char* itself (sizeof(char*) bytes),
-    // not the first 8 characters of the string. Read back with *(char**)value.
     char* values[2] = {"this is a string", "another string"};
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
-        insert(&hm2, buf, &values[i]);
+        insert(&hm2, buf, values[i]);
     }
 
     print(&hm2);
@@ -79,7 +77,7 @@ int main(void)
 
     // Use the same function to retrieve a string value
     if (getValue(&hm2, key, &value))
-        printf("The key '%s' has the value '%s'\n\n", key, *(char**)value);
+        printf("The key '%s' has the value '%s'\n\n", key, (char*)value);
     else
        printf("The key '%s' was not found\n\n", key);  
 

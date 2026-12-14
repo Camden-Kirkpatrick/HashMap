@@ -3,13 +3,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-void initHashMap(HashMap* hm , size_t size, size_t valueSize, void (*printFunc)(const void*, const void*), size_t (*hashFunc)(const void*))
+void initHashMap(HashMap* hm , size_t size, size_t keySize, size_t valueSize,
+                 void (*printFunc)(const void*, const void*),
+                 size_t (*hashFunc)(const void*),
+                 void* (*copyKeyFunc)(const void*),
+                 void* (*copyValueFunc)(const void*)
+                )
 {
     hm->size = size;
     hm->keys = calloc(hm->size, sizeof *hm->keys);
+    hm->keySize = keySize;
     hm->valueSize = valueSize;
     hm->printFunc = printFunc;
     hm->hashFunc = hashFunc;
+    hm->copyKeyFunc = copyKeyFunc;
+    hm->copyValueFunc = copyValueFunc;
 
     if (hm->keys == NULL && hm->size > 0)
     {
@@ -36,26 +44,53 @@ void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
 
-    // char* keyCopy = copy_string(key);
-
-    char* keyCopy = strdup(key);  // Own copy of the key, so later changes to the caller's buffer can't affect it
-    if (keyCopy == NULL)
+    void* keyCopy = NULL;
+    if (hm->copyKeyFunc == NULL)
     {
-        fprintf(stderr, "Out of memory\n");
-        exit(EXIT_FAILURE);
+        keyCopy = malloc(hm->keySize);
+        if (keyCopy == NULL)
+        {
+            fprintf(stderr, "Out of memory\n");
+            exit(EXIT_FAILURE);
+        }
+
+        memcpy(keyCopy, key, hm->keySize);
+    }
+    else
+    {
+        keyCopy = hm->copyKeyFunc(key);
+        if (keyCopy == NULL)
+        {
+            fprintf(stderr, "Out of memory\n");
+            exit(EXIT_FAILURE);
+        }
     }
 
     free(hm->keys[index]);
     hm->keys[index] = keyCopy;
 
-    void* valueCopy = malloc(hm->valueSize);
-    if (valueCopy == NULL)
-    {
-        fprintf(stderr, "Out of memory\n");
-        exit(EXIT_FAILURE);
-    }
+    void* valueCopy = NULL;
 
-    memcpy(valueCopy, value, hm->valueSize);
+    if (hm->copyValueFunc == NULL)
+    {
+        valueCopy = malloc(hm->valueSize);
+        if (valueCopy == NULL)
+        {
+            fprintf(stderr, "Out of memory\n");
+            exit(EXIT_FAILURE);
+        }
+
+        memcpy(valueCopy, value, hm->valueSize);
+    }
+    else
+    {
+        valueCopy = hm->copyValueFunc(value);
+        if (valueCopy == NULL)
+        {
+            fprintf(stderr, "Out of memory\n");
+            exit(EXIT_FAILURE);
+        }
+    }
 
     free(hm->values[index]);
     hm->values[index] = valueCopy;
