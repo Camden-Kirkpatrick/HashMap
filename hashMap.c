@@ -143,3 +143,17 @@ void deleteKey(HashMap* hm, const void* key)
         printf("Deleted '%s'\n\n", key);
     }
 }
+
+void freeHashMap(HashMap* hm)
+{
+    for (size_t i = 0; i < hm->size; i++)
+    {
+        free(hm->keys[i]);
+        free(hm->values[i]);
+    }
+    free(hm->keys);
+    free(hm->values);
+    hm->keys = NULL;
+    hm->values = NULL;
+    hm->size = 0;
+}

@@ -32,3 +32,5 @@ void print(HashMap* hm);
 void deleteKey(HashMap* hm, const void* key);
 
 bool getValue(HashMap* hm, const void* key, void** value);
+
+void freeHashMap(HashMap* hm);

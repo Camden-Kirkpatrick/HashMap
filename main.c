@@ -99,15 +99,8 @@ int main(void)
     key = "X";
     deleteKey(&hm, key);
 
-    for (size_t i = 0; i < hm.size; i++)
-    {
-        free(hm.keys[i]);
-        free(hm.values[i]);
-    }
-    free(hm.keys);
-    free(hm.values);
-    hm.keys = NULL;
-    hm.values = NULL;
+    freeHashMap(&hm);
+    freeHashMap(&hm2);
 
     return 0;
 }
