@@ -27,6 +27,11 @@ size_t hash_func_string(const void* key)
     return total;
 }
 
+void* copy_string(const void* str)
+{
+    return(strdup(str));
+}
+
 int main(void)
 {
     HashMap hm;

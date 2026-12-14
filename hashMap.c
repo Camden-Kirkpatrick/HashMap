@@ -36,6 +36,8 @@ void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
 
+    // char* keyCopy = copy_string(key);
+
     char* keyCopy = strdup(key);  // Own copy of the key, so later changes to the caller's buffer can't affect it
     if (keyCopy == NULL)
     {
@@ -44,7 +46,6 @@ void insert(HashMap* hm, const void* key, const void* value)
     }
 
     free(hm->keys[index]);
-
     hm->keys[index] = keyCopy;
 
     void* valueCopy = malloc(hm->valueSize);
@@ -57,7 +58,6 @@ void insert(HashMap* hm, const void* key, const void* value)
     memcpy(valueCopy, value, hm->valueSize);
 
     free(hm->values[index]);
-
     hm->values[index] = valueCopy;
 }
 
