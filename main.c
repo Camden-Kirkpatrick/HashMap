@@ -32,17 +32,23 @@ void* copy_string(const void* strKey)
     return(strdup(strKey));
 }
 
+// If two string keys are equal, true is returned
+bool string_keys_equal(const void* keyA, const void* keyB)
+{
+    return (strcmp((const char*)keyA, (const char*)keyB) == 0);
+}
+
 int main(void)
 {
     HashMap hm;
     initHashMap(&hm, INITIAL_SIZE, sizeof(char*), sizeof(int),
                 print_string_int, hash_func_string,
-                copy_string, NULL);
+                copy_string, NULL, string_keys_equal);
 
     HashMap hm2;
     initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), sizeof(char*),
                 print_string_string, hash_func_string,
-                copy_string, copy_string);
+                copy_string, copy_string, string_keys_equal);
 
     // Insert manually
     // insert(&hm, "abc", 50);

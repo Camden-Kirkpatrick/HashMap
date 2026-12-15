@@ -7,7 +7,8 @@ void initHashMap(HashMap* hm , size_t size, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
                  void* (*copyKeyFunc)(const void*),
-                 void* (*copyValueFunc)(const void*)
+                 void* (*copyValueFunc)(const void*),
+                 bool (*compKeyFunc)(const void*, const void*)
                 )
 {
     hm->size = size;
@@ -18,6 +19,7 @@ void initHashMap(HashMap* hm , size_t size, size_t keySize, size_t valueSize,
     hm->hashFunc = hashFunc;
     hm->copyKeyFunc = copyKeyFunc;
     hm->copyValueFunc = copyValueFunc;
+    hm->compKeyFunc = compKeyFunc;
 
     if (hm->keys == NULL && hm->size > 0)
     {
@@ -127,11 +129,10 @@ void deleteKey(HashMap* hm, const void* key)
 {
     size_t index = hashFunction(hm, key);
 
-    if (hm->keys[index] == NULL ||
-        strcmp(hm->keys[index], key) != 0)
-    {
-        printf("The key '%s' does not exist\n\n", key);
-    }
+    if (hm->keys[index] == NULL)
+        printf("The key does not exist\n\n");
+    else if (!(hm->compKeyFunc(hm->keys[index], key)))
+        printf("The key does not exist\n\n");
     else
     {
         free(hm->keys[index]);
