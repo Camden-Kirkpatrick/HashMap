@@ -6,10 +6,11 @@ typedef struct
 {
     size_t size;
     void** keys;
-    size_t keySize;
+    size_t keySize; // size in bytes of each key
     void** values;
-    size_t valueSize;
+    size_t valueSize; // size in bytes of each value
 
+    // Function pointers that decide how the hash map will function
     void (*printFunc)(const void*, const void*);
     size_t (*hashFunc)(const void*);
     void* (*copyKeyFunc)(const void*);

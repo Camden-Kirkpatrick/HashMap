@@ -27,18 +27,22 @@ size_t hash_func_string(const void* key)
     return total;
 }
 
-void* copy_string(const void* str)
+void* copy_string(const void* strKey)
 {
-    return(strdup(str));
+    return(strdup(strKey));
 }
 
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE, sizeof(char*), sizeof(int), print_string_int, hash_func_string, copy_string, NULL);
+    initHashMap(&hm, INITIAL_SIZE, sizeof(char*), sizeof(int),
+                print_string_int, hash_func_string,
+                copy_string, NULL);
 
     HashMap hm2;
-    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), sizeof(char*), print_string_string, hash_func_string, copy_string, copy_string);
+    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), sizeof(char*),
+                print_string_string, hash_func_string,
+                copy_string, copy_string);
 
     // Insert manually
     // insert(&hm, "abc", 50);
