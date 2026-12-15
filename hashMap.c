@@ -112,15 +112,15 @@ void print(HashMap* hm)
 
 bool getValue(HashMap* hm, const void* key, void** value)
 {
-    int index = hashFunction(hm, key);
+    size_t index = hashFunction(hm, key);
 
     if (hm->keys[index] == NULL ||
-        strcmp(hm->keys[index], key) != 0)
+        !(hm->compKeyFunc(hm->keys[index], key)))
     {
         *value = NULL;
         return false;
     }
-    
+
     *value = hm->values[index];
     return true;
 }
@@ -129,10 +129,11 @@ void deleteKey(HashMap* hm, const void* key)
 {
     size_t index = hashFunction(hm, key);
 
-    if (hm->keys[index] == NULL)
+    if (hm->keys[index] == NULL ||
+        !(hm->compKeyFunc(hm->keys[index], key)))
+    {
         printf("The key does not exist\n\n");
-    else if (!(hm->compKeyFunc(hm->keys[index], key)))
-        printf("The key does not exist\n\n");
+    }
     else
     {
         free(hm->keys[index]);
@@ -141,7 +142,7 @@ void deleteKey(HashMap* hm, const void* key)
         free(hm->values[index]);
         hm->values[index] = NULL;
 
-        printf("Deleted '%s'\n\n", key);
+        printf("Deleted the key\n\n");
     }
 }
 
