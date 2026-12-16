@@ -46,6 +46,21 @@ void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
 
+    // Hash collision
+    while (hm->keys[index] != NULL)
+    {
+        // The last entry isn't NULL, allocate more space for the key-value pair
+        if (index == hm->size - 1)
+        {
+            hm->size *= 2;
+            hm->keys = realloc(hm->keys, hm->size * sizeof *hm->keys);
+            hm->values = realloc(hm->values, hm->size * sizeof *hm->values);
+            index++;
+            break;
+        }
+        index++;
+    }
+
     void* keyCopy = NULL;
     if (hm->copyKeyFunc == NULL)
     {
