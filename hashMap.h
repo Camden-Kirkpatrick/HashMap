@@ -4,6 +4,7 @@
 
 typedef struct
 {
+    size_t capacity;
     size_t size;
     void** keys;
     size_t keySize; // size in bytes of each key
@@ -18,7 +19,7 @@ typedef struct
     bool (*compKeyFunc)(const void*, const void*);
 } HashMap;
 
-void initHashMap(HashMap* hm , size_t size, size_t keySize, size_t valueSize,
+void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
                  void* (*copyKeyFunc)(const void*),
