@@ -44,7 +44,49 @@ size_t hashFunction(HashMap* hm, const void* key)
 
 void rehash(HashMap* hm)
 {
+    // The old hash map is full, so allocate more space
+    size_t oldCapacity = hm->capacity;
+    hm->capacity *= 2;
 
+    void** newKeys = calloc(hm->capacity, sizeof *hm->keys);
+    if (newKeys == NULL && hm->capacity > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+
+    void** newValues = calloc(hm->capacity, sizeof *hm->values);
+    if (newValues == NULL && hm->capacity > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+
+    // Rehash the old keys, and move the old keys and values to their new position
+    for (size_t i = 0; i < oldCapacity; i++)
+    {
+        size_t index = hashFunction(hm, hm->keys[i]);
+
+        // Hash collision, so keep moving forward until we find an empty spot
+        while (newKeys[index] != NULL)
+        {
+            if (index == hm->capacity - 1)
+                index = 0;
+            else
+                index++;
+        }
+
+        // Copy the old keys and values to the correct spot
+        newKeys[index] = hm->keys[i];
+        newValues[index] = hm->values[i];
+    }
+
+    free(hm->keys);
+    free(hm->values);
+
+    // Use the new keys and values
+    hm->keys = newKeys;
+    hm->values = newValues;
 }
 
 void insert(HashMap* hm, const void* key, const void* value)
@@ -54,7 +96,7 @@ void insert(HashMap* hm, const void* key, const void* value)
     // Hash collision
     while (hm->keys[index] != NULL)
     {
-        // Allocate more space when the hash map is full
+        // Allocate more space when the hash map is full, and rehash the keys
         if (hm->size == hm->capacity)
         {
             rehash(hm);
