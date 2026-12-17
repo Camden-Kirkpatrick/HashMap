@@ -13,7 +13,6 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
 {
     hm->capacity = capacity;
     hm-> size = 0;
-    hm->keys = calloc(hm->capacity, sizeof *hm->keys);
     hm->keySize = keySize;
     hm->valueSize = valueSize;
     hm->printFunc = printFunc;
@@ -22,6 +21,7 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     hm->copyValueFunc = copyValueFunc;
     hm->compKeyFunc = compKeyFunc;
 
+    hm->keys = calloc(hm->capacity, sizeof *hm->keys);
     if (hm->keys == NULL && hm->capacity > 0)
     {
         perror("calloc");
@@ -29,7 +29,6 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     }
 
     hm->values = calloc(hm->capacity, sizeof *hm->values);
-
     if (hm->values == NULL && hm->capacity > 0)
     {
         perror("calloc");
@@ -43,6 +42,11 @@ size_t hashFunction(HashMap* hm, const void* key)
     return index % hm->capacity;
 }
 
+void rehash(HashMap* hm)
+{
+
+}
+
 void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
@@ -50,16 +54,19 @@ void insert(HashMap* hm, const void* key, const void* value)
     // Hash collision
     while (hm->keys[index] != NULL)
     {
-        // Allocate more space for the key-value pair, since we are at the last spot in the hash map
-        if (index == hm->capacity - 1)
+        // Allocate more space when the hash map is full
+        if (hm->size == hm->capacity)
         {
-            hm->capacity *= 2;
-            hm->keys = realloc(hm->keys, hm->capacity * sizeof *hm->keys);
-            hm->values = realloc(hm->values, hm->capacity * sizeof *hm->values);
-            index++;
-            break;
+            rehash(hm);
+            index = hashFunction(hm, key); // The updated index for the key we're inserting
+            if (hm->keys[index] == NULL) // We can safely insert the key and value into this spot
+                break;
         }
-        index++;
+        // Wrap back around to the start to search for an empty space for insertion
+        if (index == hm->capacity - 1)
+            index = 0;
+        else
+            index++; // Look at the next spot
     }
 
     void* keyCopy = NULL;

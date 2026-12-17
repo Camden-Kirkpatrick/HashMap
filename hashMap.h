@@ -29,6 +29,8 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
 
 size_t hashFunction(HashMap* hm, const void* key);
 
+void rehash(HashMap* hm);
+
 void insert(HashMap* hm, const void* key, const void* value);
 
 void print(HashMap* hm);
