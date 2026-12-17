@@ -181,11 +181,34 @@ bool getValue(HashMap* hm, const void* key, void** value)
 {
     size_t index = hashFunction(hm, key);
 
-    if (hm->keys[index] == NULL ||
-        !(hm->compKeyFunc(hm->keys[index], key)))
+    size_t originalIndex = index;
+    while (true)
     {
-        *value = NULL;
-        return false;
+        // Empty slot: the key is not in the map.
+        // insert() places a key in the first empty slot along its probe path,
+        // so the key cannot be further along than this.
+        if (hm->keys[index] == NULL)
+        {
+            *value = NULL;
+            return false;
+        }
+
+        // Key found at the current index
+        if (hm->compKeyFunc(hm->keys[index], key))
+            break;
+
+        // Keep searching
+        if (index == hm->capacity - 1)
+            index = 0;
+        else
+            index++;
+
+        // We already checked this position, so stop looking
+        if (index == originalIndex)
+        {
+            *value = NULL;
+            return false;
+        }
     }
 
     *value = hm->values[index];
