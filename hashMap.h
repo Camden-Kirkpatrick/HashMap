@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#define INITIAL_CAPACITY 10
+
 typedef struct
 {
     size_t capacity;
@@ -35,8 +37,8 @@ void insert(HashMap* hm, const void* key, const void* value);
 
 void print(HashMap* hm);
 
-void deleteKey(HashMap* hm, const void* key);
-
 bool getValue(HashMap* hm, const void* key, void** value);
+
+void deleteKey(HashMap* hm, const void* key);
 
 void freeHashMap(HashMap* hm);

@@ -1,11 +1,9 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "hashMap.h"
 
-#define INITIAL_SIZE 10
-
-// User supplied functions for printing certain key/value data types
+// User supplied functions for printing/hashing/copying/comparing certain key/value data types
+// ------------------------------------------------------------------
 void print_string_int(const void* key, const void* value)
 {
     printf("%s : %d\n", (const char*)key, *(const int*)value);
@@ -37,16 +35,17 @@ bool string_keys_equal(const void* keyA, const void* keyB)
 {
     return (strcmp((const char*)keyA, (const char*)keyB) == 0);
 }
+// ------------------------------------------------------------------
 
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_SIZE, sizeof(char*), sizeof(int),
+    initHashMap(&hm, INITIAL_CAPACITY, sizeof(char*), sizeof(int),
                 print_string_int, hash_func_string,
                 copy_string, NULL, string_keys_equal);
 
     HashMap hm2;
-    initHashMap(&hm2, INITIAL_SIZE, sizeof(char*), sizeof(char*),
+    initHashMap(&hm2, INITIAL_CAPACITY, sizeof(char*), sizeof(char*),
                 print_string_string, hash_func_string,
                 copy_string, copy_string, string_keys_equal);
 

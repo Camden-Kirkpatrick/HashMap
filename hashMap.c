@@ -112,6 +112,7 @@ void insert(HashMap* hm, const void* key, const void* value)
     }
 
     void* keyCopy = NULL;
+    // If no copy function is provided, just malloc + memcpy (same for values)
     if (hm->copyKeyFunc == NULL)
     {
         keyCopy = malloc(hm->keySize);
