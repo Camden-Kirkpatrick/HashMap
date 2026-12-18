@@ -185,18 +185,12 @@ bool getValue(HashMap* hm, const void* key, void** value)
     size_t originalIndex = index;
     while (true)
     {
-        // Empty slot: the key is not in the map.
-        // insert() places a key in the first empty slot along its probe path,
-        // so the key cannot be further along than this.
-        if (hm->keys[index] == NULL)
+        if (hm->keys[index] != NULL)
         {
-            *value = NULL;
-            return false;
+            // Key found at the current index
+            if (hm->compKeyFunc(hm->keys[index], key))
+                break;
         }
-
-        // Key found at the current index
-        if (hm->compKeyFunc(hm->keys[index], key))
-            break;
 
         // Keep searching
         if (index == hm->capacity - 1)
@@ -220,22 +214,34 @@ void deleteKey(HashMap* hm, const void* key)
 {
     size_t index = hashFunction(hm, key);
 
-    if (hm->keys[index] == NULL ||
-        !(hm->compKeyFunc(hm->keys[index], key)))
+    size_t originalIndex = index;
+    while (true)
     {
-        printf("The key does not exist\n\n");
-    }
-    else
-    {
-        free(hm->keys[index]);
-        hm->keys[index] = NULL;
+        if (hm->keys[index] != NULL)
+        {
+            if (hm->compKeyFunc(hm->keys[index], key))
+            {
+                free(hm->keys[index]);
+                hm->keys[index] = NULL;
 
-        free(hm->values[index]);
-        hm->values[index] = NULL;
+                free(hm->values[index]);
+                hm->values[index] = NULL;
 
-        hm->size--;
+                hm->size--;
+                return;
+            }
+        }
 
-        printf("Deleted the key\n\n");
+        if (index == hm->capacity - 1)
+            index = 0;
+        else
+            index++;
+
+        if (index == originalIndex)
+        {
+            printf("The key does not exist\n\n");
+            return;
+        }
     }
 }
 
