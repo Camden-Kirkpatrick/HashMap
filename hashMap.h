@@ -29,7 +29,7 @@ typedef struct
     bool (*compKeyFunc)(const void*, const void*);
 } HashMap;
 
-void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
+bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
                  void* (*copyKeyFunc)(const void*),

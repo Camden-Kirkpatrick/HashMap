@@ -40,14 +40,23 @@ bool string_keys_equal(const void* keyA, const void* keyB)
 int main(void)
 {
     HashMap hm;
-    initHashMap(&hm, INITIAL_CAPACITY, sizeof(char*), sizeof(int),
+    if(!initHashMap(&hm, INITIAL_CAPACITY, sizeof(char*), sizeof(int),
                 print_string_int, hash_func_string,
-                copy_string, NULL, string_keys_equal);
+                copy_string, NULL, string_keys_equal))
+    {
+        fprintf(stderr, "initHashMap() failed\n");
+        return EXIT_FAILURE;
+    }
+            
 
     HashMap hm2;
-    initHashMap(&hm2, INITIAL_CAPACITY, sizeof(char*), sizeof(char*),
+    if(!initHashMap(&hm2, INITIAL_CAPACITY, sizeof(char*), sizeof(char*),
                 print_string_string, hash_func_string,
-                copy_string, copy_string, string_keys_equal);
+                copy_string, copy_string, string_keys_equal))
+    {
+        fprintf(stderr, "initHashMap() failed\n");
+        return EXIT_FAILURE;
+    }
 
     // Insert manually
     // insert(&hm, "abc", 50);
@@ -111,5 +120,5 @@ int main(void)
     freeHashMap(&hm);
     freeHashMap(&hm2);
 
-    return 0;
+    return EXIT_SUCCESS;
 }

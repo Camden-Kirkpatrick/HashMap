@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
+bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
                  void* (*copyKeyFunc)(const void*),
@@ -11,6 +11,12 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
                  bool (*compKeyFunc)(const void*, const void*)
                 )
 {
+    if (capacity == 0)
+    {
+        fprintf(stderr, "Capacity must be a positive value\n\n");
+        return false;
+    }
+
     hm->capacity = capacity;
     hm-> size = 0;
     hm->keySize = keySize;
@@ -22,25 +28,27 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     hm->compKeyFunc = compKeyFunc;
 
     hm->keys = calloc(hm->capacity, sizeof *hm->keys);
-    if (hm->keys == NULL && hm->capacity > 0)
+    if (hm->keys == NULL)
     {
         perror("calloc");
         exit(EXIT_FAILURE);
     }
 
     hm->values = calloc(hm->capacity, sizeof *hm->values);
-    if (hm->values == NULL && hm->capacity > 0)
+    if (hm->values == NULL)
     {
         perror("calloc");
         exit(EXIT_FAILURE);
     }
 
     hm->bucketStates = calloc(hm->capacity, sizeof *hm->bucketStates);
-    if (hm->bucketStates == NULL && hm->capacity > 0)
+    if (hm->bucketStates == NULL)
     {
         perror("calloc");
         exit(EXIT_FAILURE);
     }
+
+    return true;
 }
 
 size_t hashFunction(HashMap* hm, const void* key)
@@ -195,8 +203,10 @@ void print(HashMap* hm)
 {
     for (size_t i = 0; i < hm->capacity; i++)
     {
-        if (hm->bucketStates[i] != FULL)
+        if (hm->bucketStates[i] == EMPTY)
             printf("EMPTY\n");
+        else if (hm->bucketStates[i] == DELETED)
+            printf("DELETED\n");
         else
             hm->printFunc(hm->keys[i], hm->values[i]);
     }
