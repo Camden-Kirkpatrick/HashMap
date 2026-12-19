@@ -35,6 +35,30 @@ bool string_keys_equal(const void* keyA, const void* keyB)
 {
     return (strcmp((const char*)keyA, (const char*)keyB) == 0);
 }
+
+void debug_insert(HashMap* hm, const void* key, const void* value)
+{
+    InsertState state = insert(hm, key, value);
+    const char* message = "NORMAL INSERTION";
+    switch(state)
+    {
+        case NORMAL_INSERT:
+            break;
+        case KEY_EXISTS:
+            message = "KEY EXISTS";
+            break;
+        case COLLISION:
+            message = "COLLISION";
+            break;
+        case REHASH:
+            message = "REHASH";
+            break;
+        default:
+            message = "UNKNOWN";
+            break;
+    }
+    printf("Inserting... %s\n", message);
+}
 // ------------------------------------------------------------------
 
 int main(void)
@@ -67,7 +91,7 @@ int main(void)
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
-        insert(&hm, buf, &i);
+        debug_insert(&hm, buf, &i);
     }
 
     print(&hm);
@@ -77,7 +101,7 @@ int main(void)
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
-        insert(&hm2, buf, values[i]);
+        debug_insert(&hm2, buf, values[i]);
     }
 
     print(&hm2);

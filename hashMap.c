@@ -114,16 +114,17 @@ void rehash(HashMap* hm)
     hm->bucketStates = newBucketStates;
 }
 
-void insert(HashMap* hm, const void* key, const void* value)
+InsertState insert(HashMap* hm, const void* key, const void* value)
 {
+    InsertState returnStatus = NORMAL_INSERT;
     size_t index = hashFunction(hm, key);
 
     void* tempValue = NULL;
     if (getValue(hm, key, &tempValue))
-    {
-        printf("Key already exists\n\n");
-        return;
-    }
+        return KEY_EXISTS;
+
+    if (hm->bucketStates[index] == FULL)
+        returnStatus = COLLISION;
 
     // Hash collision
     while (hm->bucketStates[index] == FULL)
@@ -132,6 +133,7 @@ void insert(HashMap* hm, const void* key, const void* value)
         if (hm->size == hm->capacity)
         {
             rehash(hm);
+            returnStatus = REHASH;
             index = hashFunction(hm, key); // The updated index for the key we're inserting
             if (hm->bucketStates[index] == EMPTY) // We can safely insert the key and value into this spot
                 break;
@@ -197,6 +199,8 @@ void insert(HashMap* hm, const void* key, const void* value)
     hm->values[index] = valueCopy;
     hm->bucketStates[index] = FULL;
     hm->size++;
+
+    return returnStatus;
 }
 
 void print(HashMap* hm)

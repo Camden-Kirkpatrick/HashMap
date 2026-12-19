@@ -29,6 +29,14 @@ typedef struct
     bool (*compKeyFunc)(const void*, const void*);
 } HashMap;
 
+typedef enum
+{
+    NORMAL_INSERT,
+    KEY_EXISTS,
+    COLLISION,
+    REHASH
+} InsertState;
+
 bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
@@ -41,7 +49,7 @@ size_t hashFunction(HashMap* hm, const void* key);
 
 void rehash(HashMap* hm);
 
-void insert(HashMap* hm, const void* key, const void* value);
+InsertState insert(HashMap* hm, const void* key, const void* value);
 
 void print(HashMap* hm);
 
