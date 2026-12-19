@@ -69,13 +69,20 @@ void rehash(HashMap* hm)
         exit(EXIT_FAILURE);
     }
 
+    BucketState* newBucketStates = calloc(hm->capacity, sizeof *hm->bucketStates);
+    if (newBucketStates == NULL && hm->capacity > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+
     // Rehash the old keys, and move the old keys and values to their new position
     for (size_t i = 0; i < oldCapacity; i++)
     {
         size_t index = hashFunction(hm, hm->keys[i]);
 
         // Hash collision, so keep moving forward until we find an empty spot
-        while (newKeys[index] != NULL)
+        while (newBucketStates[index] == FULL)
         {
             if (index == hm->capacity - 1)
                 index = 0;
@@ -86,14 +93,17 @@ void rehash(HashMap* hm)
         // Copy the old keys and values to the correct spot
         newKeys[index] = hm->keys[i];
         newValues[index] = hm->values[i];
+        newBucketStates[index] = FULL;
     }
 
     free(hm->keys);
     free(hm->values);
+    free(hm->bucketStates);
 
     // Use the new keys and values
     hm->keys = newKeys;
     hm->values = newValues;
+    hm->bucketStates = newBucketStates;
 }
 
 void insert(HashMap* hm, const void* key, const void* value)
@@ -101,14 +111,14 @@ void insert(HashMap* hm, const void* key, const void* value)
     size_t index = hashFunction(hm, key);
 
     // Hash collision
-    while (hm->keys[index] != NULL)
+    while (hm->bucketStates[index] == FULL)
     {
         // Allocate more space when the hash map is full, and rehash the keys
         if (hm->size == hm->capacity)
         {
             rehash(hm);
             index = hashFunction(hm, key); // The updated index for the key we're inserting
-            if (hm->keys[index] == NULL) // We can safely insert the key and value into this spot
+            if (hm->bucketStates[index] == EMPTY) // We can safely insert the key and value into this spot
                 break;
         }
         // Wrap back around to the start to search for an empty space for insertion
@@ -168,8 +178,9 @@ void insert(HashMap* hm, const void* key, const void* value)
     }
 
     free(hm->values[index]);
-    hm->values[index] = valueCopy;
 
+    hm->values[index] = valueCopy;
+    hm->bucketStates[index] = FULL;
     hm->size++;
 }
 
@@ -177,7 +188,7 @@ void print(HashMap* hm)
 {
     for (size_t i = 0; i < hm->capacity; i++)
     {
-        if (hm->keys[i] == NULL)
+        if (hm->bucketStates[i] != FULL)
             printf("EMPTY\n");
         else
             hm->printFunc(hm->keys[i], hm->values[i]);
@@ -192,7 +203,13 @@ bool getValue(HashMap* hm, const void* key, void** value)
     size_t originalIndex = index;
     while (true)
     {
-        if (hm->keys[index] != NULL)
+        if (hm->bucketStates[index] == EMPTY)
+        {
+            *value = NULL;
+            return false;
+        }
+
+        if (hm->bucketStates[index] == FULL)
         {
             // Key found at the current index
             if (hm->compKeyFunc(hm->keys[index], key))
@@ -224,16 +241,22 @@ void deleteKey(HashMap* hm, const void* key)
     size_t originalIndex = index;
     while (true)
     {
-        if (hm->keys[index] != NULL)
+        if (hm->bucketStates[index] == EMPTY)
+        {
+            printf("The key does not exist\n\n");
+            return;
+        }
+
+        if (hm->bucketStates[index] == FULL)
         {
             if (hm->compKeyFunc(hm->keys[index], key))
             {
                 free(hm->keys[index]);
-                hm->keys[index] = NULL;
-
                 free(hm->values[index]);
-                hm->values[index] = NULL;
 
+                hm->keys[index] = NULL;
+                hm->values[index] = NULL;
+                hm->bucketStates[index] = DELETED;
                 hm->size--;
                 return;
             }
@@ -261,8 +284,10 @@ void freeHashMap(HashMap* hm)
     }
     free(hm->keys);
     free(hm->values);
+    free(hm->bucketStates);
     hm->keys = NULL;
     hm->values = NULL;
+    hm->bucketStates = NULL;
     hm->capacity = 0;
     hm->size = 0;
 }
