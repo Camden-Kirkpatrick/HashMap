@@ -36,27 +36,17 @@ bool string_keys_equal(const void* keyA, const void* keyB)
     return (strcmp((const char*)keyA, (const char*)keyB) == 0);
 }
 
+const char* const insertMessages[4] = {
+    [NORMAL_INSERT] = "NORMAL INSERT",
+    [KEY_EXISTS] = "KEY EXISTS",
+    [COLLISION] = "COLLISION",
+    [REHASH] = "REHASH"
+};
+
 void debug_insert(HashMap* hm, const void* key, const void* value)
 {
     InsertState state = insert(hm, key, value);
-    const char* message = "NORMAL INSERTION";
-    switch(state)
-    {
-        case NORMAL_INSERT:
-            break;
-        case KEY_EXISTS:
-            message = "KEY EXISTS";
-            break;
-        case COLLISION:
-            message = "COLLISION";
-            break;
-        case REHASH:
-            message = "REHASH";
-            break;
-        default:
-            message = "UNKNOWN";
-            break;
-    }
+    const char* message = insertMessages[state];
     printf("Inserting... %s\n", message);
 }
 // ------------------------------------------------------------------
