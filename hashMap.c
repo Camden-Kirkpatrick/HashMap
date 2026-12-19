@@ -110,6 +110,13 @@ void insert(HashMap* hm, const void* key, const void* value)
 {
     size_t index = hashFunction(hm, key);
 
+    void* tempValue = NULL;
+    if (getValue(hm, key, &tempValue))
+    {
+        printf("Key already exists\n\n");
+        return;
+    }
+
     // Hash collision
     while (hm->bucketStates[index] == FULL)
     {
