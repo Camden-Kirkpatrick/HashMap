@@ -34,6 +34,13 @@ void initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
         perror("calloc");
         exit(EXIT_FAILURE);
     }
+
+    hm->bucketStates = calloc(hm->capacity, sizeof *hm->bucketStates);
+    if (hm->bucketStates == NULL && hm->capacity > 0)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
 }
 
 size_t hashFunction(HashMap* hm, const void* key)

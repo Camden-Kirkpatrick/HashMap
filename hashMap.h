@@ -4,6 +4,13 @@
 
 #define INITIAL_CAPACITY 10
 
+typedef enum
+{
+    EMPTY,
+    FULL,
+    DELETED = -1
+} BucketState;
+
 typedef struct
 {
     size_t capacity;
@@ -12,6 +19,7 @@ typedef struct
     size_t keySize; // size in bytes of each key
     void** values;
     size_t valueSize; // size in bytes of each value
+    BucketState* bucketStates;
 
     // Function pointers that decide how the hash map will function
     void (*printFunc)(const void*, const void*);
