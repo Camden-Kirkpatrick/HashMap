@@ -14,6 +14,17 @@ static void* xcalloc(size_t count, size_t size)
     return p;
 }
 
+static void* xmalloc(size_t size)
+{
+    void* p = malloc(size);
+    if (p == NULL)
+    {
+        perror("malloc");
+        exit(EXIT_FAILURE);
+    }
+    return p;
+}
+
 bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
@@ -126,13 +137,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
     // If no copy function is provided, just malloc + memcpy (same for values)
     if (hm->copyKeyFunc == NULL)
     {
-        keyCopy = malloc(hm->keySize);
-        if (keyCopy == NULL)
-        {
-            perror("malloc");
-            exit(EXIT_FAILURE);
-        }
-        
+        keyCopy = xmalloc(hm->keySize);
         memcpy(keyCopy, key, hm->keySize);
     }
     else
@@ -152,13 +157,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
 
     if (hm->copyValueFunc == NULL)
     {
-        valueCopy = malloc(hm->valueSize);
-        if (valueCopy == NULL)
-        {
-            perror("malloc");
-            exit(EXIT_FAILURE);
-        }
-
+        valueCopy = xmalloc(hm->valueSize);
         memcpy(valueCopy, value, hm->valueSize);
     }
     else
