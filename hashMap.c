@@ -75,6 +75,9 @@ void rehash(HashMap* hm)
     // Rehash the old keys, and move the old keys and values to their new position
     for (size_t i = 0; i < oldCapacity; i++)
     {
+        if (hm->bucketStates[i] != FULL)
+            continue; // Skip EMPTY and DELETED slots
+
         size_t index = hashFunction(hm, hm->keys[i]);
 
         // Hash collision, so keep moving forward until we find an empty spot
