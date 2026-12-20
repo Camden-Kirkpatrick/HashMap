@@ -45,10 +45,6 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
                  bool (*compKeyFunc)(const void*, const void*)
                 );
 
-size_t hashFunction(HashMap* hm, const void* key);
-
-void rehash(HashMap* hm);
-
 InsertState insert(HashMap* hm, const void* key, const void* value);
 
 void print(HashMap* hm);

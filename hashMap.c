@@ -40,7 +40,7 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     }
 
     hm->capacity = capacity;
-    hm-> size = 0;
+    hm->size = 0;
     hm->keySize = keySize;
     hm->valueSize = valueSize;
     hm->printFunc = printFunc;
@@ -56,13 +56,13 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     return true;
 }
 
-size_t hashFunction(HashMap* hm, const void* key)
+static size_t hashFunction(HashMap* hm, const void* key)
 {
     size_t index =  hm->hashFunc(key);
     return index % hm->capacity;
 }
 
-void rehash(HashMap* hm)
+static void rehash(HashMap* hm)
 {
     // The old hash map is full, so allocate more space
     size_t oldCapacity = hm->capacity;
