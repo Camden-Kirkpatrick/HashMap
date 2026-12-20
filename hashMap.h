@@ -19,7 +19,7 @@ typedef struct
     size_t keySize; // size in bytes of each key
     void** values;
     size_t valueSize; // size in bytes of each value
-    BucketState* bucketStates;
+    BucketState* bucketStates; // EMPTY, FULL, OR DELETED
 
     // Function pointers that decide how the hash map will function
     void (*printFunc)(const void*, const void*);
@@ -55,6 +55,6 @@ void print(HashMap* hm);
 
 bool getValue(HashMap* hm, const void* key, void** value);
 
-void deleteKey(HashMap* hm, const void* key);
+bool deleteKey(HashMap* hm, const void* key);
 
 void freeHashMap(HashMap* hm);

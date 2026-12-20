@@ -119,17 +119,21 @@ int main(void)
     if (getValue(&hm, key, &value))
         printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
     else
-        printf("The key '%s' was not found\n\n", key);
+        printf("The key '%s' does not exist\n\n", key);
 
     key = "abc";
-    deleteKey(&hm, key);
+    if (deleteKey(&hm, key))
+        printf("The key '%s' was deleted\n\n", key);
+    else
+        printf("The key '%s' does not exist\n\n", key);
 
     // Proof that "abc" was deleted
     print(&hm);
 
     // Key not found example
     key = "X";
-    deleteKey(&hm, key);
+    if (!deleteKey(&hm, key))
+        printf("Key '%s' does not exist\n\n", key);
 
     freeHashMap(&hm);
     freeHashMap(&hm2);

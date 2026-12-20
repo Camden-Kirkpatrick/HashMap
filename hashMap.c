@@ -255,7 +255,7 @@ bool getValue(HashMap* hm, const void* key, void** value)
     return true;
 }
 
-void deleteKey(HashMap* hm, const void* key)
+bool deleteKey(HashMap* hm, const void* key)
 {
     size_t index = hashFunction(hm, key);
 
@@ -263,10 +263,7 @@ void deleteKey(HashMap* hm, const void* key)
     while (true)
     {
         if (hm->bucketStates[index] == EMPTY)
-        {
-            printf("The key does not exist\n\n");
-            return;
-        }
+            return false;
 
         if (hm->bucketStates[index] == FULL)
         {
@@ -279,7 +276,7 @@ void deleteKey(HashMap* hm, const void* key)
                 hm->values[index] = NULL;
                 hm->bucketStates[index] = DELETED;
                 hm->size--;
-                return;
+                return true;
             }
         }
 
@@ -289,10 +286,7 @@ void deleteKey(HashMap* hm, const void* key)
             index++;
 
         if (index == originalIndex)
-        {
-            printf("The key does not exist\n\n");
-            return;
-        }
+            return false;
     }
 }
 
