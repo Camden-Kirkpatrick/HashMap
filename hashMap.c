@@ -3,6 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+static void* xcalloc(size_t count, size_t size)
+{
+    void* p = calloc(count, size);
+    if (p == NULL)
+    {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+    return p;
+}
+
 bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize,
                  void (*printFunc)(const void*, const void*),
                  size_t (*hashFunc)(const void*),
@@ -13,7 +24,7 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
 {
     if (capacity == 0)
     {
-        fprintf(stderr, "Capacity must be a positive value\n\n");
+        fprintf(stderr, "Capacity must be a positive value\n");
         return false;
     }
 
@@ -27,26 +38,9 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     hm->copyValueFunc = copyValueFunc;
     hm->compKeyFunc = compKeyFunc;
 
-    hm->keys = calloc(hm->capacity, sizeof *hm->keys);
-    if (hm->keys == NULL)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
-
-    hm->values = calloc(hm->capacity, sizeof *hm->values);
-    if (hm->values == NULL)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
-
-    hm->bucketStates = calloc(hm->capacity, sizeof *hm->bucketStates);
-    if (hm->bucketStates == NULL)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
+    hm->keys = xcalloc(hm->capacity, sizeof *hm->keys);
+    hm->values = xcalloc(hm->capacity, sizeof *hm->values);
+    hm->bucketStates = xcalloc(hm->capacity, sizeof *hm->bucketStates);
 
     return true;
 }
@@ -63,26 +57,9 @@ void rehash(HashMap* hm)
     size_t oldCapacity = hm->capacity;
     hm->capacity *= 2;
 
-    void** newKeys = calloc(hm->capacity, sizeof *hm->keys);
-    if (newKeys == NULL && hm->capacity > 0)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
-
-    void** newValues = calloc(hm->capacity, sizeof *hm->values);
-    if (newValues == NULL && hm->capacity > 0)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
-
-    BucketState* newBucketStates = calloc(hm->capacity, sizeof *hm->bucketStates);
-    if (newBucketStates == NULL && hm->capacity > 0)
-    {
-        perror("calloc");
-        exit(EXIT_FAILURE);
-    }
+    void** newKeys = xcalloc(hm->capacity, sizeof *hm->keys);
+    void** newValues = xcalloc(hm->capacity, sizeof *hm->values);
+    BucketState* newBucketStates = xcalloc(hm->capacity, sizeof *hm->bucketStates);
 
     // Rehash the old keys, and move the old keys and values to their new position
     for (size_t i = 0; i < oldCapacity; i++)
@@ -152,10 +129,10 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
         keyCopy = malloc(hm->keySize);
         if (keyCopy == NULL)
         {
-            fprintf(stderr, "Out of memory\n");
+            perror("malloc");
             exit(EXIT_FAILURE);
         }
-
+        
         memcpy(keyCopy, key, hm->keySize);
     }
     else
@@ -163,7 +140,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
         keyCopy = hm->copyKeyFunc(key);
         if (keyCopy == NULL)
         {
-            fprintf(stderr, "Out of memory\n");
+            fprintf(stderr, "copyKeyFunc returned NULL\n");
             exit(EXIT_FAILURE);
         }
     }
@@ -178,7 +155,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
         valueCopy = malloc(hm->valueSize);
         if (valueCopy == NULL)
         {
-            fprintf(stderr, "Out of memory\n");
+            perror("malloc");
             exit(EXIT_FAILURE);
         }
 
@@ -189,7 +166,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
         valueCopy = hm->copyValueFunc(value);
         if (valueCopy == NULL)
         {
-            fprintf(stderr, "Out of memory\n");
+            fprintf(stderr, "copyValueFunc returned NULL\n");
             exit(EXIT_FAILURE);
         }
     }
