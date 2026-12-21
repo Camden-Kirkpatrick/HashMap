@@ -56,7 +56,7 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
     return true;
 }
 
-static size_t hashFunction(HashMap* hm, const void* key)
+static size_t hashFunction(const HashMap* hm, const void* key)
 {
     size_t index =  hm->hashFunc(key);
     return index % hm->capacity;
@@ -110,7 +110,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
     InsertState returnStatus = NORMAL_INSERT;
     size_t index = hashFunction(hm, key);
 
-    void* tempValue = NULL;
+    const void* tempValue = NULL;
     if (getValue(hm, key, &tempValue))
         return KEY_EXISTS;
 
@@ -182,7 +182,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
     return returnStatus;
 }
 
-void print(HashMap* hm)
+void print(const HashMap* hm)
 {
     for (size_t i = 0; i < hm->capacity; i++)
     {
@@ -196,7 +196,7 @@ void print(HashMap* hm)
     printf("\n");
 }
 
-bool getValue(HashMap* hm, const void* key, void** value)
+bool getValue(const HashMap* hm, const void* key, const void** value)
 {
     size_t index = hashFunction(hm, key);
 

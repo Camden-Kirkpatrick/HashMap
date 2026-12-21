@@ -18,9 +18,10 @@ size_t hash_func_string(const void* key)
 {
     size_t i = 0;
     size_t total = 0;
+    const char* s = key;
 
-    while (((char*)key)[i] != '\0')
-        total += (unsigned char)((char*)key)[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
+    while (s[i] != '\0')
+        total += (unsigned char)s[i++]; // char may be signed, so characters like 'é' would be negative and make total (size_t) wrap
 
     return total;
 }
@@ -87,7 +88,7 @@ int main(void)
     print(&hm);
 
     // Insert into a "string : string" hash map
-    char* values[2] = {"this is a string", "another string"};
+    const char* values[2] = {"this is a string", "another string"};
     for (int i = 0; i < 2; i++)
     {
         scanf("%31s", buf);
@@ -96,12 +97,12 @@ int main(void)
 
     print(&hm2);
 
-    char* key = "abc";
-    void* value = NULL;
+    const char* key = "abc";
+    const void* value = NULL;
 
     // Search for a key and retrieve its value (int)
     if (getValue(&hm, key, &value))
-        printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
+        printf("The key '%s' has the value '%d'\n\n", key, *(const int*)value);
     else
         printf("The key '%s' was not found\n\n", key); 
 
@@ -109,7 +110,7 @@ int main(void)
 
     // Use the same function to retrieve a string value
     if (getValue(&hm2, key, &value))
-        printf("The key '%s' has the value '%s'\n\n", key, (char*)value);
+        printf("The key '%s' has the value '%s'\n\n", key, (const char*)value);
     else
        printf("The key '%s' was not found\n\n", key);  
 
@@ -117,7 +118,7 @@ int main(void)
     key = "X";
     value = NULL;
     if (getValue(&hm, key, &value))
-        printf("The key '%s' has the value '%d'\n\n", key, *(int*)value);
+        printf("The key '%s' has the value '%d'\n\n", key, *(const int*)value);
     else
         printf("The key '%s' does not exist\n\n", key);
 

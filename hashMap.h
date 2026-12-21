@@ -47,9 +47,9 @@ bool initHashMap(HashMap* hm , size_t capacity, size_t keySize, size_t valueSize
 
 InsertState insert(HashMap* hm, const void* key, const void* value);
 
-void print(HashMap* hm);
+void print(const HashMap* hm);
 
-bool getValue(HashMap* hm, const void* key, void** value);
+bool getValue(const HashMap* hm, const void* key, const void** value);
 
 bool deleteKey(HashMap* hm, const void* key);
 
