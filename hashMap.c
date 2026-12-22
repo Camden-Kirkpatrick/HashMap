@@ -184,6 +184,7 @@ InsertState insert(HashMap* hm, const void* key, const void* value)
 
 void print(const HashMap* hm)
 {
+    printf("--------------Hash Map--------------\n");
     for (size_t i = 0; i < hm->capacity; i++)
     {
         if (hm->bucketStates[i] == EMPTY)
@@ -193,7 +194,7 @@ void print(const HashMap* hm)
         else
             hm->printFunc(hm->keys[i], hm->values[i]);
     }
-    printf("\n");
+    printf("---------------------------------\n");
 }
 
 bool getValue(const HashMap* hm, const void* key, const void** value)

@@ -6,12 +6,12 @@
 // ------------------------------------------------------------------
 void print_string_int(const void* key, const void* value)
 {
-    printf("%s : %d\n", (const char*)key, *(const int*)value);
+    printf("key=\"%s\" : value=%d\n", (const char*)key, *(const int*)value);
 }
 
 void print_string_string(const void* key, const void* value)
 {
-    printf("%s : %s\n", (const char*)key, (const char*)value);
+    printf("key=\"%s\" : value=\"%s\"\n", (const char*)key, (const char*)value);
 }
 
 size_t hash_func_string(const void* key)
