@@ -77,22 +77,44 @@ int main(void)
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
 
-    // Insert into a "string : int" hash map
-    char buf[32];
-    for (int i = 0; i < 2; i++)
-    {
-        scanf("%31s", buf);
-        debug_insert(&hm, buf, &i);
-    }
+     char inputKey[100];
+     int inputValue = 0;
+     char quit = ' ';
 
+    while (true)
+    {
+        printf("Enter a key: ");
+        fgets(inputKey, sizeof inputKey, stdin);
+        inputKey[strcspn(inputKey, "\n")] = '\0';
+
+        printf("Enter a value: ");
+        scanf("%d", &inputValue);
+        getchar();
+
+        debug_insert(&hm, inputKey, &inputValue);
+
+        printf("To quit, press 'q': ");
+        quit = getchar();
+        if (quit == 'q')
+            break;
+    }
     print(&hm);
+    printf("\n\n");
+
+    // Insert into a "string : int" hash map
+    // for (int i = 0; i < 2; i++)
+    // {
+    //     scanf("%31s", inputKey);
+    //     debug_insert(&hm, inputKey, &i);
+    // }
+    //print(&hm);
 
     // Insert into a "string : string" hash map
     const char* values[2] = {"this is a string", "another string"};
     for (int i = 0; i < 2; i++)
     {
-        scanf("%31s", buf);
-        debug_insert(&hm2, buf, values[i]);
+        scanf("%31s", inputKey);
+        debug_insert(&hm2, inputKey, values[i]);
     }
 
     print(&hm2);
