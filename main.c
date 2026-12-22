@@ -81,7 +81,7 @@ int main(void)
      int inputValue = 0;
      char quit = ' ';
 
-    while (true)
+    while (quit != 'q')
     {
         printf("Enter a key: ");
         fgets(inputKey, sizeof inputKey, stdin);
@@ -95,8 +95,6 @@ int main(void)
 
         printf("To quit, press 'q': ");
         quit = getchar();
-        if (quit == 'q')
-            break;
     }
     print(&hm);
     printf("\n\n");
