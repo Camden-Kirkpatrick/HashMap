@@ -52,6 +52,13 @@ void debug_insert(HashMap* hm, const void* key, const void* value)
 }
 // ------------------------------------------------------------------
 
+// Read and discard characters up to and including the next '\n' (or until EOF).
+void clear_line(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {}
+}
+
 int main(void)
 {
     HashMap hm;
@@ -84,17 +91,25 @@ int main(void)
     while (quit != 'q')
     {
         printf("Enter a key: ");
-        fgets(inputKey, sizeof inputKey, stdin);
+        if (fgets(inputKey, sizeof inputKey, stdin) == NULL)
+            break;
         inputKey[strcspn(inputKey, "\n")] = '\0';
 
         printf("Enter a value: ");
-        scanf("%d", &inputValue);
-        getchar();
+        if (scanf("%d", &inputValue) != 1)
+        {
+            fprintf(stderr, "Failed to read user input\n");
+            clear_line();
+            continue;
+        }
+       clear_line();
 
         debug_insert(&hm, inputKey, &inputValue);
 
         printf("To quit, press 'q': ");
         quit = getchar();
+        if (quit != '\n')
+            clear_line();
     }
     print(&hm);
     printf("\n\n");
