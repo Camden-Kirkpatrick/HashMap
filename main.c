@@ -93,6 +93,8 @@ int main(void)
         printf("Enter a key: ");
         if (fgets(inputKey, sizeof inputKey, stdin) == NULL)
             break;
+        if (strchr(inputKey, '\n') == NULL) // no '\n' -> the input is too big, so clear leftover input
+            clear_line();
         inputKey[strcspn(inputKey, "\n")] = '\0';
 
         printf("Enter a value: ");
@@ -102,7 +104,7 @@ int main(void)
             clear_line();
             continue;
         }
-       clear_line();
+        clear_line();
 
         debug_insert(&hm, inputKey, &inputValue);
 
