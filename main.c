@@ -59,6 +59,23 @@ void clear_line(void)
     while ((c = getchar()) != '\n' && c != EOF) {}
 }
 
+char* input_string(const size_t inputSize, const char* message)
+{
+    char* input = malloc(inputSize);
+
+    printf("%s", message);
+    if (fgets(input, inputSize, stdin) == NULL)
+    {
+        free(input);
+        return NULL;
+    }
+    if (strchr(input, '\n') == NULL) // no '\n' -> the input is too big, so clear leftover input
+        clear_line();
+    input[strcspn(input, "\n")] = '\0';
+
+    return input;
+}
+
 int main(void)
 {
     HashMap hm;
@@ -84,18 +101,14 @@ int main(void)
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
 
-     char inputKey[100];
+     char* inputKey;
      int inputValue = 0;
      char quit = ' ';
 
     while (quit != 'q')
     {
-        printf("Enter a key: ");
-        if (fgets(inputKey, sizeof inputKey, stdin) == NULL)
+        if (inputKey = input_string("Enter a key: ") == NULL)
             break;
-        if (strchr(inputKey, '\n') == NULL) // no '\n' -> the input is too big, so clear leftover input
-            clear_line();
-        inputKey[strcspn(inputKey, "\n")] = '\0';
 
         printf("Enter a value: ");
         if (scanf("%d", &inputValue) != 1)
@@ -107,6 +120,7 @@ int main(void)
         clear_line();
 
         debug_insert(&hm, inputKey, &inputValue);
+        free(inputKey);
 
         printf("To quit, press 'q': ");
         quit = getchar();
@@ -115,6 +129,8 @@ int main(void)
     }
     print(&hm);
     printf("\n\n");
+
+    return 0;
 
     // Insert into a "string : int" hash map
     // for (int i = 0; i < 2; i++)
