@@ -76,6 +76,23 @@ char* input_string(const size_t inputSize, const char* message)
     return input;
 }
 
+int* input_int(const char* message)
+{
+    int* input = malloc(sizeof(int));
+
+    printf("%s", message);
+    if (scanf("%d", input) != 1)
+    {
+        fprintf(stderr, "Failed to read user input\n");
+        clear_line();
+        free(input);
+        return NULL;
+    }
+    clear_line();
+
+    return input;
+}
+
 int main(void)
 {
     HashMap hm;
@@ -101,26 +118,24 @@ int main(void)
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
 
-     char* inputKey;
-     int inputValue = 0;
-     char quit = ' ';
+    char* inputKey;
+    int* inputValue;
+    char quit = ' ';
 
     while (quit != 'q')
     {
-        if (inputKey = input_string("Enter a key: ") == NULL)
+        if (!(inputKey = input_string(100, "Enter a key: ")))
             break;
 
-        printf("Enter a value: ");
-        if (scanf("%d", &inputValue) != 1)
+        if (!(inputValue = input_int("Enter a value: ")))
         {
-            fprintf(stderr, "Failed to read user input\n");
-            clear_line();
+            free(inputKey);
             continue;
         }
-        clear_line();
 
-        debug_insert(&hm, inputKey, &inputValue);
+        debug_insert(&hm, inputKey, inputValue);
         free(inputKey);
+        free(inputValue);
 
         printf("To quit, press 'q': ");
         quit = getchar();
