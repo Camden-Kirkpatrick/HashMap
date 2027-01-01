@@ -95,15 +95,14 @@ int* input_int(const char* message)
 
 int main(void)
 {
-    HashMap hm;
-    if(!initHashMap(&hm, INITIAL_CAPACITY, sizeof(char*), sizeof(int),
+    HashMap hm1;
+    if(!initHashMap(&hm1, INITIAL_CAPACITY, sizeof(char*), sizeof(int),
                 print_string_int, hash_func_string,
                 copy_string, NULL, string_keys_equal))
     {
         fprintf(stderr, "initHashMap() failed\n");
         return EXIT_FAILURE;
     }
-            
 
     HashMap hm2;
     if(!initHashMap(&hm2, INITIAL_CAPACITY, sizeof(char*), sizeof(char*),
@@ -114,26 +113,41 @@ int main(void)
         return EXIT_FAILURE;
     }
 
+    HashMap* hashmaps[2] = {&hm1, &hm2};
+
     // Insert manually
     // insert(&hm, "abc", 50);
     // insert(&hm, "def", 100);
 
-    char* inputKey;
-    int* inputValue;
+    void* inputKey;
+    void* inputValue;
     char quit = ' ';
+    int hmapIdx = 1;
+    HashMap* hm = hashmaps[hmapIdx];
 
     while (quit != 'q')
     {
         if (!(inputKey = input_string(100, "Enter a key: ")))
             break;
 
-        if (!(inputValue = input_int("Enter a value: ")))
+        if (hmapIdx == 0)
         {
-            free(inputKey);
-            continue;
+            if (!(inputValue = input_int("Enter a value: ")))
+            {
+                free(inputKey);
+                continue;
+            }
+        }
+        else
+        {
+            if (!(inputValue = input_string(100, "Enter a value: ")))
+            {
+                free(inputKey);
+                break;
+            }
         }
 
-        debug_insert(&hm, inputKey, inputValue);
+        debug_insert(hm, inputKey, inputValue);
         free(inputKey);
         free(inputValue);
 
@@ -142,7 +156,7 @@ int main(void)
         if (quit != '\n')
             clear_line();
     }
-    print(&hm);
+    print(hm);
     printf("\n\n");
 
     return 0;
@@ -169,7 +183,7 @@ int main(void)
     const void* value = NULL;
 
     // Search for a key and retrieve its value (int)
-    if (getValue(&hm, key, &value))
+    if (getValue(&hm1, key, &value))
         printf("The key '%s' has the value '%d'\n\n", key, *(const int*)value);
     else
         printf("The key '%s' was not found\n\n", key); 
@@ -185,26 +199,26 @@ int main(void)
     // Key not found example
     key = "X";
     value = NULL;
-    if (getValue(&hm, key, &value))
+    if (getValue(&hm1, key, &value))
         printf("The key '%s' has the value '%d'\n\n", key, *(const int*)value);
     else
         printf("The key '%s' does not exist\n\n", key);
 
     key = "abc";
-    if (deleteKey(&hm, key))
+    if (deleteKey(&hm1, key))
         printf("The key '%s' was deleted\n\n", key);
     else
         printf("The key '%s' does not exist\n\n", key);
 
     // Proof that "abc" was deleted
-    print(&hm);
+    print(&hm1);
 
     // Key not found example
     key = "X";
-    if (!deleteKey(&hm, key))
+    if (!deleteKey(&hm1, key))
         printf("Key '%s' does not exist\n\n", key);
 
-    freeHashMap(&hm);
+    freeHashMap(&hm1);
     freeHashMap(&hm2);
 
     return EXIT_SUCCESS;
